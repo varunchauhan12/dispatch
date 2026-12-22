@@ -9,7 +9,7 @@ A small issue and task tracker with a REST API, written in TypeScript for Node.j
 - **Workflow.** Tasks move `todo → in_progress → in_review → done`. Work can step back, a done task can be reopened, and `cancelled` is final. A task cannot reach `done` without review.
 - **Permissions.** Owners and maintainers act on any task in their project. Members act on tasks they reported or are assigned to. Viewers are read-only. Projects you don't belong to are reported as not found.
 - **Deterministic sorting.** Tasks are ordered by priority, then due date (undated last), then creation time, then ID.
-- **Search and filters.** Filter by status, priority, assignee (`me`, `none` or an ID) and label, plus case-insensitive text search over titles and descriptions.
+- **Search and filters.** Filter by status, priority, assignee (`me`, `none` or an ID) and label, plus text search over titles, descriptions and labels. Every word must match (in any order), `"quoted phrases"` match exactly, and matching ignores case and accents.
 - **Completion statistics.** Reports totals, the completion rate (cancelled tasks excluded), overdue tasks and a per-priority breakdown.
 
 Data is kept in memory and seeded with fictional local accounts: `ada` and `ken` (project owners), `grace` (maintainer), `linus` (member) and `margaret` (viewer). There are no passwords. Requests identify their caller with an `X-Dispatch-User` header. This is a demo, not an authentication system.
