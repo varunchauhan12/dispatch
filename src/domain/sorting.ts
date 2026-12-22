@@ -13,11 +13,11 @@ function compareDueDates(a: string | null, b: string | null): number {
 }
 
 /**
- * Deterministic task order: priority (critical first), then due date, then creation time, then ID.
+ * Deterministic task order: priority, then due date, then creation time, then ID.
  * Equal tasks never depend on input order, so lists are stable across requests.
  */
 export function compareTasks(a: Task, b: Task): number {
-  return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]
+  return a.priority.localeCompare(b.priority)
     || compareDueDates(a.dueDate, b.dueDate)
     || compareText(a.createdAt, b.createdAt)
     || compareText(a.id, b.id);
