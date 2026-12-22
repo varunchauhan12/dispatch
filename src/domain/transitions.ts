@@ -1,24 +1,23 @@
 import { conflict } from './errors.ts';
 import type { Status } from './model.ts';
 
-/**
- * The task workflow. Work must pass review before it is done, a done task can be reopened,
- * and cancellation is final.
- */
-const ALLOWED: Record<Status, readonly Status[]> = {
-  todo: ['in_progress', 'cancelled'],
-  in_progress: ['todo', 'in_review', 'cancelled'],
-  in_review: ['in_progress', 'done', 'cancelled'],
-  done: ['in_progress'],
-  cancelled: [],
-};
+/** The delivery flow, in order. Cancellation sits outside it. */
+const FLOW: readonly Status[] = ['todo', 'in_progress', 'in_review', 'done'];
 
-export function allowedTransitions(from: Status): readonly Status[] {
-  return ALLOWED[from];
+/**
+ * Workflow rules, expressed on the flow instead of a hand-maintained table: a task may move forward,
+ * step back one stage, or be cancelled until it is done. Cancellation is final.
+ */
+export function canTransition(from: Status, to: Status): boolean {
+  if (from === to || from === 'cancelled') return false;
+  if (to === 'cancelled') return from !== 'done';
+  const position = FLOW.indexOf(from);
+  const target = FLOW.indexOf(to);
+  return target > position || position - target === 1;
 }
 
-export function canTransition(from: Status, to: Status): boolean {
-  return from !== to && ALLOWED[from].includes(to);
+export function allowedTransitions(from: Status): readonly Status[] {
+  return [...FLOW, 'cancelled' as const].filter((to) => canTransition(from, to));
 }
 
 export function assertTransition(from: Status, to: Status): void {
