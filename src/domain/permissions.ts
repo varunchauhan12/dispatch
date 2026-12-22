@@ -10,9 +10,11 @@ const GRANTS: Record<Role, readonly Action[]> = {
   viewer: ['project:view'],
 };
 
-/** A user's role in this project. Pending invitations grant nothing until accepted. */
+/** A user's role in this project. Invited users can start triaging as members before they accept. */
 export function roleIn(project: Project, userId: string): Role | null {
-  return project.members.find((membership) => membership.userId === userId)?.role ?? null;
+  const role = project.members.find((membership) => membership.userId === userId)?.role;
+  if (role) return role;
+  return project.invites.includes(userId) ? 'member' : null;
 }
 
 export function can(project: Project, userId: string, action: Action): boolean {
