@@ -17,3 +17,29 @@ export function normalizeLabels(input: unknown): string[] {
   if (labels.length > MAX_LABELS) throw badRequest('invalid_labels', `A task can have at most ${MAX_LABELS} labels.`);
   return labels;
 }
+
+export interface LabelChange {
+  add?: unknown;
+  remove?: unknown;
+}
+
+/**
+ * Applies additions and removals to a task's labels. Removals win over additions of the same label,
+ * existing order is kept, new labels are appended, and the five-label limit applies to the result.
+ */
+export function applyLabelChange(current: readonly string[], change: LabelChange): string[] {
+  if (change.add === undefined && change.remove === undefined) throw badRequest('invalid_labels', 'Send add, remove or both.');
+  const add = normalizeLabels(change.add);
+  const remove = new Set(normalizeLabels(change.remove));
+  const next = [...current, ...add.filter((label) => !current.includes(label))].filter((label) => !remove.has(label));
+  if (next.length > MAX_LABELS) throw badRequest('invalid_labels', `A task can have at most ${MAX_LABELS} labels.`);
+  return next;
+}
+
+/** How many tasks use each label, most used first, then alphabetically. */
+export function labelUsage(tasks: readonly { labels: readonly string[] }[]): { label: string; tasks: number }[] {
+  const counts = new Map<string, number>();
+  for (const task of tasks) for (const label of task.labels) counts.set(label, (counts.get(label) ?? 0) + 1);
+  return [...counts].map(([label, count]) => ({ label, tasks: count }))
+    .sort((a, b) => b.tasks - a.tasks || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+}

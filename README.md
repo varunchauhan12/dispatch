@@ -10,6 +10,7 @@ A small issue and task tracker with a REST API, written in TypeScript for Node.j
 - **Permissions.** Owners and maintainers act on any task in their project. Members act on tasks they reported or are assigned to. Viewers are read-only. Projects you don't belong to are reported as not found.
 - **Deterministic sorting.** Tasks are ordered by priority, then due date (undated last), then creation time, then ID.
 - **Search and filters.** Filter by status, priority, assignee (`me`, `none` or an ID) and label, plus case-insensitive text search over titles and descriptions.
+- **Label management.** Add or remove labels on existing tasks (at most five per task) and see label usage per project.
 - **Completion statistics.** Reports totals, the completion rate (cancelled tasks excluded), overdue tasks and a per-priority breakdown.
 
 Data is kept in memory and seeded with fictional local accounts: `ada` and `ken` (project owners), `grace` (maintainer), `linus` (member) and `margaret` (viewer). There are no passwords. Requests identify their caller with an `X-Dispatch-User` header. This is a demo, not an authentication system.
@@ -41,6 +42,8 @@ curl -s -H 'X-Dispatch-User: ada' 'http://127.0.0.1:3030/projects/apollo/tasks?l
 | `POST /projects/:id/tasks` | Create a task: `{ title, description?, priority?, assigneeId?, labels?, dueDate? }` |
 | `GET /tasks/:id` | One task |
 | `POST /tasks/:id/transitions` | Move a task: `{ "to": "in_progress" }` |
+| `PATCH /tasks/:id/labels` | Add or remove labels: `{ "add": ["bug"], "remove": ["triage"] }` |
+| `GET /projects/:id/labels` | Label usage counts, most used first |
 | `PUT /tasks/:id/assignee` | Reassign: `{ "assigneeId": "grace" }`, or `null` to unassign |
 | `GET /projects/:id/stats?today=YYYY-MM-DD` | Completion statistics |
 
