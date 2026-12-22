@@ -62,6 +62,12 @@ export function createApp(service: TaskService, options: { today?: () => string 
       if (!isCalendarDate(date)) throw badRequest('invalid_query', 'today must be a YYYY-MM-DD date.');
       return { stats: service.stats(actorId, params[0]!, date) };
     } },
+    { method: 'GET', pattern: /^\/projects\/([\w-]+)\/labels$/, handler: ({ actorId, params }) => ({ labels: service.labels(actorId, params[0]!) }) },
+    { method: 'PATCH', pattern: /^\/tasks\/([\w-]+)\/labels$/, handler: async ({ actorId, params, request }) => {
+      const { add, remove, ...rest } = await readJson(request);
+      if (Object.keys(rest).length) throw badRequest('invalid_labels', 'Only add and remove are accepted.');
+      return { task: service.updateLabels(actorId, params[0]!, { add, remove }) };
+    } },
     { method: 'GET', pattern: /^\/tasks\/([\w-]+)$/, handler: ({ actorId, params }) => ({ task: service.getTask(actorId, params[0]!) }) },
     { method: 'POST', pattern: /^\/tasks\/([\w-]+)\/transitions$/, handler: async ({ actorId, params, request }) => {
       const { to } = await readJson(request);

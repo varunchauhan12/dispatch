@@ -1,5 +1,5 @@
 import { badRequest, notFound } from './errors.ts';
-import { normalizeLabels } from './labels.ts';
+import { applyLabelChange, labelUsage, normalizeLabels, type LabelChange } from './labels.ts';
 import { isPriority, type Priority, type Project, type Status, type Task } from './model.ts';
 import { assertCan, can, canActOnTask, roleIn } from './permissions.ts';
 import { searchTasks, type TaskQuery } from './search.ts';
@@ -107,6 +107,18 @@ export class TaskService {
     assertTransition(task.status, to);
     const completedAt = to === 'done' ? this.now().toISOString() : null;
     return this.save({ ...task, status: to, completedAt });
+  }
+
+  /** Members may relabel tasks they reported or are assigned to; owners and maintainers any task. */
+  updateLabels(actorId: string, taskId: string, change: LabelChange): Task {
+    const { task, project } = this.task(taskId, actorId);
+    assertCan(canActOnTask(project, task, actorId, 'task:update'), 'Only the assignee, the reporter or a maintainer can change labels.');
+    return this.save({ ...task, labels: applyLabelChange(task.labels, change) });
+  }
+
+  labels(actorId: string, projectId: string) {
+    const project = this.project(projectId, actorId);
+    return labelUsage([...this.store.tasks.values()].filter((task) => task.projectId === project.id));
   }
 
   listTasks(actorId: string, projectId: string, query: TaskQuery = {}): Task[] {
